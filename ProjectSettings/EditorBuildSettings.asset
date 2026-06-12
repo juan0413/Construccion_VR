@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/Menu_principal.unity
+    guid: 4fa2999a1ed190b43bd2077b3001e9f5
+  - enabled: 1
+    path: Assets/Scenes/Tipo_sistema.unity
+    guid: e3dcfed962c210c47aa3bc5f5d60e887
+  - enabled: 1
+    path: Assets/Scenes/Actividad1_PracticaMC.unity
+    guid: f3f68effbd13d634091f2a172a91a3ed
+  - enabled: 1
+    path: Assets/Scenes/TerrenoCuadradoMC.unity
+    guid: 3da7db2e4c3a2b046a804fb048b29665
+  - enabled: 1
+    path: Assets/Scenes/TerrenoRectangular.unity
+    guid: 1d7d0658f9f6fc940b7cd06cda6e0fe0
+  - enabled: 1
+    path: Assets/Scenes/TerrenoL.unity
+    guid: 67824242ff9b09e48810e2f9214a4009
+  - enabled: 1
+    path: Assets/Scenes/Actividad1_Practica_MR.unity
+    guid: 95124ce92235b464b8d78855eacb6009
+  - enabled: 1
+    path: Assets/Scenes/TerrenoCuadradoMR.unity
+    guid: 1f1e627d4300920459ecaa6372e4e972
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: b75a0ffbd8b897749a3690e3f5635e22, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 2244d13c49adcfc4d86b4ee4e871bc4c, type: 2}
+  m_UseUCBPForAssetBundles: 0
