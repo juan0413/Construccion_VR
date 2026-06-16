@@ -1,11 +1,13 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.XR;
 using UnityEngine.XR.Interaction.Toolkit;
 using TMPro;
 
 public static class RegistroVigasCimentacion
 {
-    public static int VigasColocadas = 0; 
+    public static int VigasColocadas = 0;
 }
 
 public class ZonaVigaCimentacionFeedback : MonoBehaviour
@@ -36,7 +38,13 @@ public class ZonaVigaCimentacionFeedback : MonoBehaviour
 
     [Header("UI Vigas de Cimentación")]
     public TextMeshProUGUI txtVigas;
-    public int vigasTotales = 3; 
+    public int vigasTotales = 3;
+
+    [Header("Haptic Feedback")]
+    [Range(0f, 1f)]
+    public float intensidadVibracion = 4.9f;
+
+    public float duracionVibracion = 0.26f;
 
     private Renderer rend;
     private GameObject objetoDentro;
@@ -48,15 +56,17 @@ public class ZonaVigaCimentacionFeedback : MonoBehaviour
     private bool puntajeVerdeSumado = false;
     private bool puntajeAmarilloSumado = false;
     private bool puntajeRojoRestado = false;
-    private bool vigaContada = false; // Para no duplicar conteo
+    private bool vigaContada = false;
 
     private void Start()
     {
         if (audioSource == null)
             audioSource = gameObject.AddComponent<AudioSource>();
+
         audioSource.spatialBlend = 0f;
 
         var interactables = FindObjectsOfType<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
+
         foreach (var interactable in interactables)
         {
             interactable.selectEntered.AddListener(OnGrab);
@@ -67,31 +77,49 @@ public class ZonaVigaCimentacionFeedback : MonoBehaviour
             panelPuntaje.SetActive(true);
 
         ActualizarPuntajeEnPantalla();
-        ActualizarVigasEnPantalla(); // Mostrar desde inicio
+        ActualizarVigasEnPantalla();
     }
 
     private void OnTriggerStay(Collider other)
     {
         var tipo = other.GetComponent<TipoElemento>();
-        if (tipo == null || tipo.tipo != tipoEsperado) return;
 
-        if (!string.IsNullOrEmpty(nombreEsperado) && !other.name.Contains(nombreEsperado)) return;
+        if (tipo == null || tipo.tipo != tipoEsperado)
+            return;
+
+        if (!string.IsNullOrEmpty(nombreEsperado) &&
+            !other.name.Contains(nombreEsperado))
+            return;
 
         objetoDentro = other.gameObject;
         rend = objetoDentro.GetComponent<Renderer>();
-        if (rend == null) return;
 
-        float distancia = Vector3.Distance(objetoDentro.transform.position, puntoSnap.position);
-        float rotacion = Quaternion.Angle(objetoDentro.transform.rotation, puntoSnap.rotation);
+        if (rend == null)
+            return;
 
-        if (!yaEstaCorrectamentePosicionado && distancia < toleranciaPosicion && rotacion < toleranciaRotacion)
+        float distancia = Vector3.Distance(
+            objetoDentro.transform.position,
+            puntoSnap.position);
+
+        float rotacion = Quaternion.Angle(
+            objetoDentro.transform.rotation,
+            puntoSnap.rotation);
+
+        if (!yaEstaCorrectamentePosicionado &&
+            distancia < toleranciaPosicion &&
+            rotacion < toleranciaRotacion)
         {
             yaEstaCorrectamentePosicionado = true;
 
-            // Solo ajusta posición (no rotación)
+            // Ajustar posición
             objetoDentro.transform.position = puntoSnap.position;
 
             CambiarMaterial(matVerde);
+
+            // Vibración de ambos controladores
+            VibrarControladores(
+                intensidadVibracion,
+                duracionVibracion);
 
             if (!vigaContada)
             {
@@ -102,9 +130,12 @@ public class ZonaVigaCimentacionFeedback : MonoBehaviour
 
             if (revertirCoroutine != null)
                 StopCoroutine(revertirCoroutine);
-            revertirCoroutine = StartCoroutine(RevertirMaterialDespuésDe(4f));
+
+            revertirCoroutine =
+                StartCoroutine(RevertirMaterialDespuésDe(4f));
         }
-        else if (distancia >= toleranciaPosicion || rotacion >= toleranciaRotacion)
+        else if (distancia >= toleranciaPosicion ||
+                 rotacion >= toleranciaRotacion)
         {
             CambiarMaterial(matAmarillo);
             yaEstaCorrectamentePosicionado = false;
@@ -114,13 +145,19 @@ public class ZonaVigaCimentacionFeedback : MonoBehaviour
     private void OnTriggerExit(Collider other)
     {
         var tipo = other.GetComponent<TipoElemento>();
-        if (tipo == null || tipo.tipo != tipoEsperado) return;
-        if (!string.IsNullOrEmpty(nombreEsperado) && !other.name.Contains(nombreEsperado)) return;
+
+        if (tipo == null || tipo.tipo != tipoEsperado)
+            return;
+
+        if (!string.IsNullOrEmpty(nombreEsperado) &&
+            !other.name.Contains(nombreEsperado))
+            return;
 
         if (revertirCoroutine != null)
             StopCoroutine(revertirCoroutine);
 
         CambiarMaterial(matRojo);
+
         objetoDentro = null;
         yaEstaCorrectamentePosicionado = false;
 
@@ -150,14 +187,18 @@ public class ZonaVigaCimentacionFeedback : MonoBehaviour
 
     private void CambiarMaterial(Material mat)
     {
-        if (rend == null) return;
-        if (rend.material == mat) return;
+        if (rend == null)
+            return;
+
+        if (rend.material == mat)
+            return;
 
         if (sonidoVerdeCoroutine != null)
         {
             StopCoroutine(sonidoVerdeCoroutine);
             sonidoVerdeCoroutine = null;
         }
+
         if (sonidoRojoCoroutine != null)
         {
             StopCoroutine(sonidoRojoCoroutine);
@@ -168,10 +209,15 @@ public class ZonaVigaCimentacionFeedback : MonoBehaviour
 
         if (mat == matVerde)
         {
-            if (sonidoVerde != null && audioSource != null && !puntajeVerdeSumado)
+            if (sonidoVerde != null &&
+                audioSource != null &&
+                !puntajeVerdeSumado)
             {
-                sonidoVerdeCoroutine = StartCoroutine(ReproducirSonidoVerdeYSumarPuntaje(2f));
+                sonidoVerdeCoroutine =
+                    StartCoroutine(
+                        ReproducirSonidoVerdeYSumarPuntaje(2f));
             }
+
             puntajeAmarilloSumado = false;
             puntajeRojoRestado = false;
         }
@@ -180,6 +226,7 @@ public class ZonaVigaCimentacionFeedback : MonoBehaviour
             if (!puntajeAmarilloSumado)
             {
                 SumarPuntos(2);
+
                 puntajeAmarilloSumado = true;
                 puntajeVerdeSumado = false;
                 puntajeRojoRestado = false;
@@ -191,11 +238,14 @@ public class ZonaVigaCimentacionFeedback : MonoBehaviour
             {
                 if (sonidoRojo != null && audioSource != null)
                 {
-                    sonidoRojoCoroutine = StartCoroutine(ReproducirSonidoRojoYRestarPuntaje(1f));
+                    sonidoRojoCoroutine =
+                        StartCoroutine(
+                            ReproducirSonidoRojoYRestarPuntaje(1f));
                 }
                 else
                 {
                     RestarPuntos(10);
+
                     puntajeRojoRestado = true;
                     puntajeVerdeSumado = false;
                     puntajeAmarilloSumado = false;
@@ -213,6 +263,7 @@ public class ZonaVigaCimentacionFeedback : MonoBehaviour
     private IEnumerator ReproducirSonidoVerdeYSumarPuntaje(float delay)
     {
         yield return new WaitForSeconds(delay);
+
         if (audioSource != null && sonidoVerde != null)
             audioSource.PlayOneShot(sonidoVerde);
 
@@ -224,14 +275,42 @@ public class ZonaVigaCimentacionFeedback : MonoBehaviour
     private IEnumerator ReproducirSonidoRojoYRestarPuntaje(float delay)
     {
         yield return new WaitForSeconds(delay);
+
         if (audioSource != null && sonidoRojo != null)
             audioSource.PlayOneShot(sonidoRojo);
 
         RestarPuntos(10);
+
         puntajeRojoRestado = true;
         puntajeVerdeSumado = false;
         puntajeAmarilloSumado = false;
+
         sonidoRojoCoroutine = null;
+    }
+
+    private void VibrarControladores(float intensidad, float duracion)
+    {
+        List<InputDevice> dispositivos = new List<InputDevice>();
+
+        InputDevices.GetDevicesWithCharacteristics(
+            InputDeviceCharacteristics.HeldInHand |
+            InputDeviceCharacteristics.Controller,
+            dispositivos);
+
+        foreach (InputDevice dispositivo in dispositivos)
+        {
+            if (dispositivo.TryGetHapticCapabilities(
+                out HapticCapabilities capacidades))
+            {
+                if (capacidades.supportsImpulse)
+                {
+                    dispositivo.SendHapticImpulse(
+                        0,
+                        intensidad,
+                        duracion);
+                }
+            }
+        }
     }
 
     private void SumarPuntos(int cantidad)
@@ -261,31 +340,51 @@ public class ZonaVigaCimentacionFeedback : MonoBehaviour
     private void ActualizarVigasEnPantalla()
     {
         if (txtVigas != null)
-            txtVigas.text = "Vigas de cimentación: " + RegistroVigasCimentacion.VigasColocadas + "/" + vigasTotales;
+        {
+            txtVigas.text =
+                "Vigas de cimentación: " +
+                RegistroVigasCimentacion.VigasColocadas +
+                "/" +
+                vigasTotales;
+        }
     }
 
     private void OnGrab(SelectEnterEventArgs args)
     {
-        GameObject obj = args.interactableObject.transform.gameObject;
+        GameObject obj =
+            args.interactableObject.transform.gameObject;
+
         var tipo = obj.GetComponent<TipoElemento>();
-        if (tipo != null && tipo.tipo == tipoEsperado &&
-            (string.IsNullOrEmpty(nombreEsperado) || obj.name.Contains(nombreEsperado)))
+
+        if (tipo != null &&
+            tipo.tipo == tipoEsperado &&
+            (string.IsNullOrEmpty(nombreEsperado) ||
+             obj.name.Contains(nombreEsperado)))
         {
             Renderer r = obj.GetComponent<Renderer>();
-            if (r != null) r.material = matRojo;
+
+            if (r != null)
+                r.material = matRojo;
         }
     }
 
     private void OnRelease(SelectExitEventArgs args)
     {
-        GameObject obj = args.interactableObject.transform.gameObject;
+        GameObject obj =
+            args.interactableObject.transform.gameObject;
+
         var tipo = obj.GetComponent<TipoElemento>();
-        if (tipo != null && tipo.tipo == tipoEsperado &&
-            (string.IsNullOrEmpty(nombreEsperado) || obj.name.Contains(nombreEsperado)) &&
+
+        if (tipo != null &&
+            tipo.tipo == tipoEsperado &&
+            (string.IsNullOrEmpty(nombreEsperado) ||
+             obj.name.Contains(nombreEsperado)) &&
             objetoDentro != obj)
         {
             Renderer r = obj.GetComponent<Renderer>();
-            if (r != null) r.material = matOriginal;
+
+            if (r != null)
+                r.material = matOriginal;
         }
     }
 }

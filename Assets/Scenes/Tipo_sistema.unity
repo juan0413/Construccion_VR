@@ -583,6 +583,10 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 1947574645}
+    - target: {fileID: 6440402238916602817, guid: 7a8808ba2414a7d4c9ea092fe4f5b988, type: 3}
+      propertyPath: m_text
+      value: "Mamposter\xEDa \nConfinada\n"
+      objectReference: {fileID: 0}
     - target: {fileID: 7323642639167305887, guid: 7a8808ba2414a7d4c9ea092fe4f5b988, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -590,7 +594,7 @@ PrefabInstance:
     - target: {fileID: 8490057831076645192, guid: 7a8808ba2414a7d4c9ea092fe4f5b988, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 0d2f8a4dab31181409d137f4adb5ffe5, type: 3}
+      objectReference: {fileID: 21300000, guid: fc9caebe42b836f408c765ab4fbbf313, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

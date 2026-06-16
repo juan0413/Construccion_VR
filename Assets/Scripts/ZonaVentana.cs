@@ -38,6 +38,9 @@ public class ZonaVentana : MonoBehaviour
     public TextMeshProUGUI txtVentanas;
     public int ventanasTotales = 4;
 
+    [Header("Panel al completar")]
+    public GameObject panelVentanaVerde;
+
     private Renderer rend;
     private GameObject objetoDentro;
     private Coroutine revertirCoroutine;
@@ -67,23 +70,35 @@ public class ZonaVentana : MonoBehaviour
         if (panelPuntaje != null)
             panelPuntaje.SetActive(true);
 
+        if (panelVentanaVerde != null)
+            panelVentanaVerde.SetActive(false);
+
         ActualizarVentanasEnPantalla();
         ActualizarPuntajeEnPantalla();
     }
 
     private void OnTriggerStay(Collider other)
     {
-        if (!other.CompareTag(tagEsperado)) return;
+        if (!other.CompareTag(tagEsperado))
+            return;
 
         var tipo = other.GetComponent<TipoElemento>();
-        if (tipo == null || tipo.tipo != tipoEsperado) return;
+        if (tipo == null || tipo.tipo != tipoEsperado)
+            return;
 
         objetoDentro = other.gameObject;
         rend = objetoDentro.GetComponent<Renderer>();
-        if (rend == null) return;
 
-        float distancia = Vector3.Distance(objetoDentro.transform.position, puntoSnap.position);
-        float rotacion = Quaternion.Angle(objetoDentro.transform.rotation, puntoSnap.rotation);
+        if (rend == null)
+            return;
+
+        float distancia = Vector3.Distance(
+            objetoDentro.transform.position,
+            puntoSnap.position);
+
+        float rotacion = Quaternion.Angle(
+            objetoDentro.transform.rotation,
+            puntoSnap.rotation);
 
         if (!yaEstaCorrectamentePosicionada &&
             distancia < toleranciaPosicion &&
@@ -95,6 +110,10 @@ public class ZonaVentana : MonoBehaviour
             objetoDentro.transform.rotation = puntoSnap.rotation;
 
             CambiarMaterial(matVerde);
+
+            // Mostrar panel cuando quede correctamente colocada
+            if (panelVentanaVerde != null)
+                panelVentanaVerde.SetActive(true);
 
             if (!ventanaContada)
             {
@@ -108,7 +127,8 @@ public class ZonaVentana : MonoBehaviour
 
             revertirCoroutine = StartCoroutine(RevertirMaterialDespuésDe(4f));
         }
-        else if (distancia >= toleranciaPosicion || rotacion >= toleranciaRotacion)
+        else if (distancia >= toleranciaPosicion ||
+                 rotacion >= toleranciaRotacion)
         {
             CambiarMaterial(matAmarillo);
             yaEstaCorrectamentePosicionada = false;
@@ -117,21 +137,28 @@ public class ZonaVentana : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        if (!other.CompareTag(tagEsperado)) return;
+        if (!other.CompareTag(tagEsperado))
+            return;
 
         var tipo = other.GetComponent<TipoElemento>();
-        if (tipo == null || tipo.tipo != tipoEsperado) return;
+        if (tipo == null || tipo.tipo != tipoEsperado)
+            return;
 
         if (revertirCoroutine != null)
             StopCoroutine(revertirCoroutine);
 
         CambiarMaterial(matRojo);
+
         objetoDentro = null;
 
         yaEstaCorrectamentePosicionada = false;
         puntajeVerdeSumado = false;
         puntajeAmarilloSumado = false;
         puntajeRojoRestado = false;
+
+        // Ocultar panel cuando salga de la zona
+        if (panelVentanaVerde != null)
+            panelVentanaVerde.SetActive(false);
 
         if (ventanaContada)
         {
@@ -151,21 +178,27 @@ public class ZonaVentana : MonoBehaviour
 
     private void CambiarMaterial(Material mat)
     {
-        if (rend == null) return;
-        if (rend.material == mat) return;
+        if (rend == null)
+            return;
+
+        if (rend.material == mat)
+            return;
 
         rend.material = mat;
 
         if (mat == matVerde && !puntajeVerdeSumado)
+        {
             StartCoroutine(SumarPuntosVerde(2f));
-
+        }
         else if (mat == matAmarillo && !puntajeAmarilloSumado)
         {
             SumarPuntos(2);
             puntajeAmarilloSumado = true;
         }
         else if (mat == matRojo && !puntajeRojoRestado)
+        {
             StartCoroutine(RestarPuntosRojo(1f));
+        }
     }
 
     private IEnumerator SumarPuntosVerde(float delay)
@@ -211,28 +244,40 @@ public class ZonaVentana : MonoBehaviour
     private void ActualizarVentanasEnPantalla()
     {
         if (txtVentanas != null)
+        {
             txtVentanas.text =
-                "Ventanas: " + RegistroVentanas.VentanasColocadas + "/" + ventanasTotales;
+                "Ventanas: " +
+                RegistroVentanas.VentanasColocadas +
+                "/" +
+                ventanasTotales;
+        }
     }
 
     private void OnGrab(SelectEnterEventArgs args)
     {
         var tipo = args.interactableObject.transform.GetComponent<TipoElemento>();
+
         if (tipo != null && tipo.tipo == tipoEsperado)
         {
             Renderer r = args.interactableObject.transform.GetComponent<Renderer>();
-            if (r != null) r.material = matRojo;
+
+            if (r != null)
+                r.material = matRojo;
         }
     }
 
     private void OnRelease(SelectExitEventArgs args)
     {
         var tipo = args.interactableObject.transform.GetComponent<TipoElemento>();
-        if (tipo != null && tipo.tipo == tipoEsperado &&
+
+        if (tipo != null &&
+            tipo.tipo == tipoEsperado &&
             objetoDentro != args.interactableObject.transform.gameObject)
         {
             Renderer r = args.interactableObject.transform.GetComponent<Renderer>();
-            if (r != null) r.material = matOriginal;
+
+            if (r != null)
+                r.material = matOriginal;
         }
     }
 }

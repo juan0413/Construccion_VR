@@ -12,7 +12,7 @@ public class ZonaMuroMR : MonoBehaviour
 
     public Transform puntoSnap;
     public float toleranciaPosicion = 0.01f;
-    public float toleranciaRotacion = 5f;
+    public float toleranciaRotacion = 7f;
 
     [Header("Materiales")]
     public Material matRojo;

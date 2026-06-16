@@ -90,7 +90,7 @@ public class MedidorMuros : MonoBehaviour
         // Se muestra la longitud con dos decimales, manteniendo precisión métrica.
     }
 
-    // Método que evalúa si la longitud total cumple el criterio estructural establecido.
+    // Método que evalúa si la longitud total cumple el criterio estructural establecido. 
     public void VerificarMuros()
     {
         if (panelResultado == null || textoPanelResultado == null) return; 
@@ -102,7 +102,7 @@ public class MedidorMuros : MonoBehaviour
         // Se verifica si la longitud alcanza o supera la meta establecida.
         if (Mathf.Approximately(longitudTotal, META_LONGITUD) || longitudTotal >= META_LONGITUD)
         {
-            textoPanelResultado.text = "Vivienda con longitud de muros bien configurada";
+            textoPanelResultado.text = "Felicitaciones la formula para longitud de muros es: 1 (Números de pisos) * 0,25 (Coeficiente de Cali) * 12 m x 12 m (Dimensión del terreno) / 20";
             textoPanelResultado.color = Color.green; 
             // Indicador visual positivo asociado a cumplimiento estructural.
 
@@ -111,7 +111,7 @@ public class MedidorMuros : MonoBehaviour
         }
         else
         {
-            textoPanelResultado.text = "Vivienda con longitud de muros mal configurada";
+            textoPanelResultado.text = "Intenta de nuevo, la formula para longitud de muros es: 1 (Números de pisos) * 0,25 (Coeficiente de Cali) * 12 m x 12 m (Dimensión del terreno) / 20";
             textoPanelResultado.color = Color.red; 
             // Indicador visual negativo asociado a incumplimiento.
 
@@ -122,8 +122,8 @@ public class MedidorMuros : MonoBehaviour
         CancelInvoke(nameof(OcultarPanelResultado)); 
         // Evita ejecuciones múltiples del temporizador.
 
-        Invoke(nameof(OcultarPanelResultado), 6f); 
-        // El panel se oculta automáticamente después de 6 segundos.
+        Invoke(nameof(OcultarPanelResultado), 10f); 
+        // El panel se oculta automáticamente después de 10 segundos.
     }
 
     // Método que desactiva el panel de resultado.
